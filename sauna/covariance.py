@@ -516,7 +516,7 @@ class Covariances():
         covariance.dataframe = pd.read_excel(path).fillna(0)
 
         # Set the MF number based upon the MT number
-        if covariance.reaction_1 == 251:
+        if first_mt == 251:
             covariance.mf = 34
         elif first_mt in {452, 455, 456}:
             covariance.mf = 31
