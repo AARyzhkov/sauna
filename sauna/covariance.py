@@ -952,7 +952,7 @@ class Covariances():
         text_file = open(f'{self.library}-eigenvalues.txt', "a+")
 
         for cov in self.covariances:         
-            if cov.reaction_1 == cov.reaction_2:
+            if (cov.zam_1 == cov.zam_2) & (cov.reaction_1 == cov.reaction_2):
                 number_of_symmetric += 1
                 matrix = cov.dataframe.to_numpy()
                 eigenvalues = np.linalg.eigvals(matrix)
