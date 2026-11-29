@@ -516,7 +516,7 @@ class Covariances():
         covariance.dataframe = pd.read_excel(path).fillna(0)
 
         # Set the MF number based upon the MT number
-        if covariance.reaction_1 == 251:
+        if first_mt == 251:
             covariance.mf = 34
         elif first_mt in {452, 455, 456}:
             covariance.mf = 31
@@ -842,8 +842,9 @@ class Covariances():
                 zam_2 = scaleid_to_zam(int(param_line[1].split()[2]))
                 second_mt = int(param_line[1].split()[5])
                 
-                if first_mt > second_mt:
-                    first_mt , second_mt = second_mt, first_mt
+                swapped = first_mt > second_mt
+                if swapped:
+                    first_mt, second_mt = second_mt, first_mt
                     zam_1, zam_2 = zam_2, zam_1
 
                 # Get the number of groups
@@ -901,8 +902,6 @@ class Covariances():
                 # Convert the correlation matrix into the covariance matrix
                 matrix = np.diag(uncertainty_vector_1)@matrix@np.diag(uncertainty_vector_2) / 1e3
                 
-
-
                 covariance = Covariance()
                 covariance.library = self.library
                 covariance.zam_1 = zam_1
@@ -910,7 +909,9 @@ class Covariances():
                 covariance.reaction_1 = first_mt
                 covariance.reaction_2 = second_mt
                 covariance.group_structure = groups[::-1]
-                covariance.dataframe = pd.DataFrame(np.rot90(matrix, 2))
+                if swapped:
+                    matrix = matrix.T
+                covariance.dataframe = pd.DataFrame(matrix[::-1, ::-1])
 
                 # Set the MF number based upon the MT number
                 if first_mt == 251:
@@ -952,7 +953,7 @@ class Covariances():
         text_file = open(f'{self.library}-eigenvalues.txt', "a+")
 
         for cov in self.covariances:         
-            if cov.reaction_1 == cov.reaction_2:
+            if (cov.zam_1 == cov.zam_2) & (cov.reaction_1 == cov.reaction_2):
                 number_of_symmetric += 1
                 matrix = cov.dataframe.to_numpy()
                 eigenvalues = np.linalg.eigvals(matrix)
